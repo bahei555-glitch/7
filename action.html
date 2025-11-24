@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رد الحلاق - صالون لمسة إبداعية</title>
+<style>
+body {margin:0;font-family:'Cairo',sans-serif;background:#111;color:#fff;text-align:center;}
+.container{max-width:600px;margin:50px auto;background:#222;padding:30px;border-radius:12px;box-shadow:0 0 15px rgba(255,204,0,0.3);}
+h2{color:gold;margin-bottom:20px;}
+button{padding:15px 30px;margin:15px;font-size:1.2rem;border:none;border-radius:8px;font-weight:bold;cursor:pointer;}
+.confirm{background:#28a745;color:#fff;}
+.reject{background:#dc3545;color:#fff;}
+.message{margin-top:20px;font-size:1.2rem;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>رد الحلاق على الحجز</h2>
+<button id="confirmBtn" class="confirm">✔ تأكيد الحجز</button>
+<button id="rejectBtn" class="reject">❌ الاعتذار عن الحجز</button>
+<div id="message" class="message"></div>
+</div>
+
+<script>
+// جلب رقم الحجز ونوع الرد من الرابط
+const params = new URLSearchParams(window.location.search);
+const bookingId = params.get('id');
+const type = params.get('type');
+const messageDiv = document.getElementById('message');
+
+function updateStatus(newStatus){
+    const bookingData = JSON.parse(localStorage.getItem(bookingId));
+    if(bookingData){
+        bookingData.status = newStatus;
+        localStorage.setItem(bookingId, JSON.stringify(bookingData));
+        // إرسال رسالة واتساب تلقائية للعميل
+        const clientMsg = newStatus === "confirmed" ?
+            `✅ تم تأكيد حجزك مع الحلاق ${bookingData.barber} يوم ${bookingData.datetime}` :
+            `❌ للأسف تم الاعتذار عن حجزك مع الحلاق ${bookingData.barber}`;
+        window.open(`https://wa.me/${bookingData.phone}?text=${encodeURIComponent(clientMsg)}`, "_blank");
+        messageDiv.textContent = `تم تحديث حالة الحجز إلى: ${newStatus}`;
+    } else {
+        messageDiv.textContent = "حجز غير موجود!";
+    }
+}
+
+document.getElementById('confirmBtn').addEventListener('click',()=>updateStatus("confirmed"));
+document.getElementById('rejectBtn').addEventListener('click',()=>updateStatus("rejected"));
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>متابعة الحجز - صالون لمسة إبداعية</title>
+<style>
+body {margin:0;font-family:'Cairo',sans-serif;background:#111;color:#fff;text-align:center;}
+.container{max-width:600px;margin:50px auto;background:#222;padding:30px;border-radius:12px;box-shadow:0 0 15px rgba(255,204,0,0.3);}
+h2{color:gold;margin-bottom:20px;}
+.status{font-size:1.5rem;padding:15px;margin-top:20px;border-radius:8px;}
+.pending{background:#444;color:#fff;}
+.confirmed{background:#28a745;color:#fff;}
+.rejected{background:#dc3545;color:#fff;}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>حالة حجزك</h2>
+<div id="statusMessage" class="status pending">جارٍ انتظار رد الحلاق...</div>
+</div>
+
+<script>
+// جلب رقم الحجز من الرابط
+const params = new URLSearchParams(window.location.search);
+const bookingId = params.get('id');
+const statusDiv = document.getElementById('statusMessage');
+
+if(bookingId){
+    const bookingData = JSON.parse(localStorage.getItem(bookingId));
+    if(bookingData){
+        if(bookingData.status === "pending"){
+            statusDiv.textContent = "جارٍ انتظار رد الحلاق...";
+            statusDiv.className = "status pending";
+        } else if(bookingData.status === "confirmed"){
+            statusDiv.textContent = "✅ تم تأكيد الحجز بنجاح!";
+            statusDiv.className = "status confirmed";
+        } else if(bookingData.status === "rejected"){
+            statusDiv.textContent = "❌ تم الاعتذار عن الحجز";
+            statusDiv.className = "status rejected";
+        }
+    } else {
+        statusDiv.textContent = "حجز غير موجود!";
+        statusDiv.className = "status rejected";
+    }
+} else {
+    statusDiv.textContent = "رقم الحجز غير محدد!";
+    statusDiv.className = "status rejected";
+}
+</script>
+</body>
+</html>
